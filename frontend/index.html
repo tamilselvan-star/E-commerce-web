@@ -1,41 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Local Store</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<title>Local Store</title>
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <!-- NAVBAR -->
 <nav class="navbar">
-    <h2 class="logo">🛒 Local Store</h2>
-    <div class="nav-right">
-        <span>Home</span>
-        <span>Products</span>
-        <button onclick="goToCart()">Cart🛒</button>
-
-
-    </div>
+    <h2>🛒 Local Store</h2>
+    <button class="cart-btn" onclick="goToCart()">Cart 🛒</button>
 </nav>
 
-<!-- HERO SECTION -->
-<section class="hero">
-    <h1>Welcome to Local Store</h1>
-    <p>Best Products • Best Prices • Fast Delivery</p>
-</section>
+<!-- SLIDING BANNER -->
+<div class="banner-container">
+    <div class="banner-slider" id="slider">
+
+        <div class="banner slide1">
+        </div>
+
+        <div class="banner slide2">
+        </div>
+
+        <div class="banner slide3">
+        </div>
+
+    </div>
+</div>
+<script>
+
+/* FETCH PRODUCTS FROM BACKEND */
+fetch("http://localhost:5000/products")
+.then(res => res.json())
+.then(products => {
+
+    let html = "";
+
+    products.forEach(p => {
+
+        html += `
+        <div class="card">
+            <img src="${p.image}">
+            <h4>${p.name}</h4>
+            <p>₹${p.price}</p>
+            <button onclick="addToCart('${p.name}',${p.price},'${p.image}')">
+            Add To Cart
+            </button>
+        </div>
+        `;
+
+    });
+
+    document.getElementById("products").innerHTML = html;
+});
+
+/* CART FUNCTION */
+function addToCart(name, price, image){
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    cart.push({
+        name, price, image, quantity:1
+    });
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert("Added to cart");
+}
+
+function goToCart(){
+    window.location.href = "cart.html";
+}
+
+</script>
+
+<!-- CATEGORY BOX -->
+<h2 class="title">Shop By Category</h2>
 
 <div class="categories">
-    <button onclick="loadCategory('Grocery')">Grocery</button>
-    <button onclick="loadCategory('Home')">Home Needs</button>
-    <button onclick="loadCategory('Stationery')">Stationery</button>
-    <button onclick="loadAll()">All</button>
+    <div class="cat grocery" onclick="loadCategory('Grocery')">
+    Grocery
+</div>
+    <div class="cat home">Home Needs</div>
+    <div class="cat stationery">Stationery</div>
+    <div class="cat tech">Electronics</div>
 </div>
 
-<!-- PRODUCT SECTION -->
-<h2 class="section-title">Our Products</h2>
-<div id="products"></div>
+<!-- PRODUCTS -->
+<h2 class="title">Best Deals</h2>
 
-<script src="script.js"></script>
+<div class="products" id="products"></div>
+
+<!-- ADVERTISEMENT CARD -->
+<section class="ad">
+    <h2>💳 Get 5% Cashback</h2>
+    <p>Use Local Store Pay</p>
+</section>
+
+<script>
+let currentSlide = 0;
+let slides = document.querySelectorAll(".banner");
+let slider = document.getElementById("slider");
+
+function showSlide(){
+    currentSlide++;
+
+    if(currentSlide >= slides.length){
+        currentSlide = 0;
+    }
+
+    slider.style.transform =
+        "translateX(-" + currentSlide * 100 + "%)";
+}
+
+/*
+Change time here 👇
+5000 = 5 seconds
+10000 = 10 seconds
+60000 = 1 minute
+*/
+setInterval(showSlide, 5000);
+</script>
+
+<script src="js/products.js"></script>
+
 </body>
 </html>
